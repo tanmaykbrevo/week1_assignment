@@ -1,16 +1,67 @@
-# React + Vite
+# Nested Accordion — Week 1 Assignment
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+An infinitely-nestable accordion component built with React, demonstrating core React best practices around performance, rendering, and component design.
 
-Currently, two official plugins are available:
+## Live Demo
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+> Run locally with `npm run dev` and open [http://localhost:5173](http://localhost:5173)
 
-## React Compiler
+## Features
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- Infinitely recursive nesting — any node can have children, which can have children, etc.
+- Lazy-loaded `Accordion` component via `React.lazy` + `Suspense` for smaller initial bundle
+- `React.memo` prevents unnecessary re-renders of unchanged accordion items
+- Stable `toggle` reference via `useCallback` with functional `setState` (no stale closure)
+- `Set`-based open-state tracking for O(1) `has` / `add` / `delete` operations
+- Accessible markup — `aria-expanded`, `aria-controls`, `role="region"` on each panel
+- CSS custom property `--depth` drives indentation without JS layout logic
 
-## Expanding the ESLint configuration
+## Project Structure
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+```
+src/
+├── components/
+│   ├── Accordion.jsx       # Container — maps top-level data to AccordionItem
+│   └── AccordionItem.jsx   # Recursive item — renders itself and its children
+├── hooks/
+│   └── useAccordion.js     # Encapsulates open/close state and toggle logic
+├── data/
+│   └── accordionData.js    # Sample nested dataset
+├── App.jsx                 # Root — lazy-loads Accordion, provides Suspense boundary
+├── App.css                 # Component styles
+└── index.css               # Global / reset styles
+```
+
+## React Best Practices Applied
+
+| Practice | Where |
+|---|---|
+| `React.lazy` + dynamic import for code splitting | `App.jsx` |
+| Hoisted static JSX (allocated once, not per render) | `App.jsx`, `Accordion.jsx`, `AccordionItem.jsx` |
+| `React.memo` to skip re-renders | `AccordionItem.jsx` |
+| `useCallback` with functional `setState` for stable refs | `useAccordion.js` |
+| `Set` for O(1) state lookups instead of `Array.includes` | `useAccordion.js` |
+| Lazy state initialiser (`useState(fn)`) | `useAccordion.js` |
+| Derived state computed during render, no `useEffect` | `Accordion.jsx` |
+| Early returns for invalid/empty inputs | `Accordion.jsx`, `AccordionItem.jsx` |
+| Ternary over `&&` for conditional rendering | `AccordionItem.jsx` |
+| Stable `key` from data ID, not array index | `Accordion.jsx`, `AccordionItem.jsx` |
+
+## Getting Started
+
+```bash
+# Install dependencies
+npm install
+
+# Start development server
+npm run dev
+
+# Build for production
+npm run build
+```
+
+## Tech Stack
+
+- [React 19](https://react.dev/)
+- [Vite 7](https://vite.dev/)
+- ESLint with `eslint-plugin-react-hooks` and `eslint-plugin-react-refresh`
