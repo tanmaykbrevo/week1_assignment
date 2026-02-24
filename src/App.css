@@ -1,0 +1,166 @@
+/* ── App Layout ──────────────────────────────────────────────────── */
+#root {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+}
+
+.app-header {
+  margin-bottom: 2rem;
+  text-align: center;
+}
+
+.app-title {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--color-text);
+  letter-spacing: -0.02em;
+}
+
+.app-subtitle {
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+}
+
+/* ── Accordion Container ─────────────────────────────────────────── */
+.accordion {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+/* ── Accordion Item ──────────────────────────────────────────────── */
+.accordion-item {
+  border-bottom: 1px solid var(--color-border);
+}
+
+.accordion-item:last-child {
+  border-bottom: none;
+}
+
+/* ── Accordion Header (the clickable button) ─────────────────────── */
+.accordion-header {
+  /* Reset button defaults */
+  width: 100%;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  font-family: inherit;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+
+  /* --depth is set inline on .accordion-item and inherited here.
+     Each nested level gets 1rem more left padding automatically. */
+  padding: 0.875rem 1rem 0.875rem calc(1rem + var(--depth, 0) * 1.25rem);
+
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--color-text);
+  text-align: left;
+
+  transition: background-color var(--transition);
+}
+
+.accordion-header:hover {
+  background-color: var(--color-hover);
+}
+
+.accordion-header:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -2px;
+}
+
+.accordion-header.is-open {
+  color: var(--color-accent);
+  background-color: var(--color-accent-bg);
+}
+
+.accordion-title {
+  flex: 1;
+}
+
+/* ── Chevron Icon ────────────────────────────────────────────────── */
+
+/* Best Practice: rendering-animate-svg-wrapper
+   We animate the SPAN wrapper (.accordion-chevron), NOT the SVG element.
+   Animating SVG directly can bypass the GPU compositor and trigger layout.
+   Animating a wrapper <span> with transform uses the compositor thread —
+   no layout, no paint, just a cheap GPU transform. */
+.accordion-chevron {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  color: var(--color-text-muted);
+  transition: transform var(--transition), color var(--transition);
+}
+
+.accordion-chevron.rotated {
+  transform: rotate(90deg);
+  color: var(--color-accent);
+}
+
+/* ── Accordion Children (nested level) ──────────────────────────── */
+
+/* Best Practice: js-batch-dom-css
+   All visual changes for open/close are driven by a single class toggle
+   (is-open on the header, rotated on the chevron).
+   We never set multiple inline styles from JS — a single class swap
+   batches all CSS changes in one operation, letting the browser
+   recalculate style once instead of multiple times. */
+.accordion-children {
+  border-top: 1px solid var(--color-border);
+  background-color: var(--color-bg);
+}
+
+.accordion-children .accordion-item:last-child {
+  border-bottom: none;
+}
+
+/* ── Empty State ─────────────────────────────────────────────────── */
+.accordion-empty {
+  padding: 2rem;
+  text-align: center;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+
+/* ── Loading Fallback (Suspense) ─────────────────────────────────── */
+.accordion-loading {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  padding: 3rem;
+}
+
+.loading-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--color-accent);
+  animation: bounce 0.6s infinite alternate;
+}
+
+.loading-dot:nth-child(2) { animation-delay: 0.2s; }
+.loading-dot:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes bounce {
+  from { transform: translateY(0);    opacity: 0.4; }
+  to   { transform: translateY(-8px); opacity: 1;   }
+}
+
+/* ── Respect reduced-motion preference ──────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .accordion-chevron,
+  .accordion-header,
+  .loading-dot {
+    transition: none;
+    animation: none;
+  }
+}
